@@ -153,6 +153,16 @@ ssl_verify: False
             mock_warnings.warn.assert_called()
 
         mock_warnings.reset_mock()
+        with (
+            self.subTest('FileNotFoundError'),
+            unittest.mock.patch.object(config.logger, 'exception') as mock_log_exception,
+        ):
+            missing_config = os.path.join(tmpdir, 'missing', 'config.yaml')
+            self.assertEqual({}, config.load_config(missing_config))
+            mock_warnings.warn.assert_not_called()
+            mock_log_exception.assert_not_called()
+
+        mock_warnings.reset_mock()
         with self.subTest('OSError'):
             mock_yaml_load.side_effect = OSError
 
