@@ -141,6 +141,9 @@ def main(args):
         logger.info('System Config: %s', SYSTEM_CONFIG)
         return
 
+    if not (args.set or args.remove):
+        raise ShowHelp()
+
     config_file = USER_CONFIG if args.user else SYSTEM_CONFIG
 
     config = load_config(config_file)
@@ -153,9 +156,6 @@ def main(args):
             recursive_remove(config, key)
         except KeyError:
             logger.error('Key %s does not exist', key)
-
-    if not (args.set or args.remove):
-        raise ShowHelp()
 
     save_config(config, config_file)
 

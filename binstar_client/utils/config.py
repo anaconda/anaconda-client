@@ -250,6 +250,8 @@ def load_config(config_file):
     try:
         with open(config_file) as file:
             data = yaml_load(file) or data
+    except FileNotFoundError:
+        logger.debug('Config file `%s` does not exist', config_file)
     except yaml.YAMLError:
         backup_file = config_file + '.bak'
         shutil.copyfile(config_file, backup_file)

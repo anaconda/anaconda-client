@@ -35,3 +35,31 @@ class Test(CLITestCase):
             )
 
             self.assertIn(expected_show_sources_output, self.stream.getvalue())
+
+    def test_missing_config_no_error_on_help(self):
+        tmpdir = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, tmpdir)
+        missing_config = os.path.join(tmpdir, '.continuum', 'anaconda-client', 'config.yaml')
+
+        with (
+            unittest.mock.patch('binstar_client.commands.config.USER_CONFIG', missing_config),
+            unittest.mock.patch('binstar_client.commands.config.SEARCH_PATH', [os.path.dirname(missing_config)]),
+        ):
+            main(['config'])
+
+        self.assertEqual(self.stream.getvalue(), '')
+        self.assertFalse(os.path.exists(missing_config))
+
+    def test_missing_config_no_error_on_set(self):
+        tmpdir = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, tmpdir)
+        missing_config = os.path.join(tmpdir, '.continuum', 'anaconda-client', 'config.yaml')
+
+        with (
+            unittest.mock.patch('binstar_client.commands.config.USER_CONFIG', missing_config),
+            unittest.mock.patch('binstar_client.commands.config.SEARCH_PATH', [os.path.dirname(missing_config)]),
+        ):
+            main(['config', '--set', 'url', 'http://localhost:5000'])
+
+        self.assertEqual(self.stream.getvalue(), '')
+        self.assertTrue(os.path.exists(missing_config))
